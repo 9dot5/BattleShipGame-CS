@@ -40,6 +40,12 @@ def main(u8 nonce, u32[3] carrier, u32[3] battleship, u32[3] destroyer, u32[3] c
     flag = sub1[1] >9 || sub1[1] < 0 || sub1[0] < 0 || sub1[0] > 9 || flag == 0 ? 0 : 1;
     flag = sub2[1] >9 || sub2[1] < 0 || sub2[0] < 0 || sub2[0] > 9 || flag == 0 ? 0 : 1;
 
+    flag = carrier[2] < 1 || carrier[2] > 4 || flag == 0 ? 0 : 1;
+    flag = battleship[2] < 1 || battleship[2] > 4 || flag == 0 ? 0 : 1;
+    flag = destroyer[2] < 1 || destroyer[2] > 4 || flag == 0 ? 0 : 1;
+    flag = cruiser1[2] < 1 || cruiser1[2] > 4 || flag == 0 ? 0 : 1;
+    flag = cruiser2[2] < 1 || cruiser2[2] > 4 || flag == 0 ? 0 : 1;
+
     assert(flag == 1);
 
     for u32 i in 0..5{

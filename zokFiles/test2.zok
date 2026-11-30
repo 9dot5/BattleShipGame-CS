@@ -12,6 +12,9 @@ def main(u8 hit, u8 nonce, u8[100] fleet, u32 x, u32 y) -> u32[16] {
 
     u32[8] hash = sha256Padded(vetor);
 
+    assert(x < 10 && y < 10);
+    assert(hit == 0 || hit == 1);
+
     vetor[10*y + x] = vetor[10*y + x] - hit;
 
     assert(vetor[10*y+x] == 0);
