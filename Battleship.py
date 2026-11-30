@@ -1,125 +1,106 @@
-board = [[0 for _ in range(10)] for _ in range(10)] 
+BOARD_SIZE = 10
+FLEET = [
+    ("Carrier", 5),
+    ("Battleship", 4),
+    ("Destroyer", 3),
+    ("Cruiser", 2),
+    ("Cruiser", 2),
+    ("Submarine", 1),
+    ("Submarine", 1),
+]
+ORIENTATION_DELTAS = {
+    "u": (-1, 0),
+    "d": (1, 0),
+    "l": (0, -1),
+    "r": (0, 1),
+}
 
 
-for x in [5, 4, 3, 2, 2, 1, 1]:
+def create_empty_board():
+    return [[0 for _ in range(BOARD_SIZE)] for _ in range(BOARD_SIZE)]
 
-    invalid_move = 1
 
-    while invalid_move:
-        invalid_move = 0
+def ship_cells(row, col, length, orientation):
+    if orientation not in ORIENTATION_DELTAS:
+        raise ValueError(f"Invalid orientation: {orientation}")
+    dr, dc = ORIENTATION_DELTAS[orientation]
+    return [(row + dr * step, col + dc * step) for step in range(length)]
 
-        if x == 5:
-            print("Carrier position:")
-        if x == 4:
-            print("Battleship position:")
-        if x == 3:
-            print("Destroyer position:")
-        if x == 2:
-            print("Cruiser position:")
-        if x == 1:
-            print("Submarine position:")
 
-        linha= input("linha:")
-        
-        while int(linha) > 10 or int(linha) < 1:
-            print("posicao invalida\n")
-            linha= input("linha:")
+def can_place_ship(board, row, col, length, orientation):
+    if orientation not in ORIENTATION_DELTAS:
+        return False
+    for r, c in ship_cells(row, col, length, orientation):
+        if not (0 <= r < BOARD_SIZE and 0 <= c < BOARD_SIZE):
+            return False
+        if board[r][c] == 1:
+            return False
+    return True
+
+
+def place_ship(board, row, col, length, orientation):
+    if not can_place_ship(board, row, col, length, orientation):
+        raise ValueError("Invalid ship placement")
+    for r, c in ship_cells(row, col, length, orientation):
+        board[r][c] = 1
+
+
+def read_coordinate(prompt, input_fn=input, print_fn=print):
+    while True:
+        raw = input_fn(prompt).strip()
+        try:
+            value = int(raw)
+        except ValueError:
+            print_fn("posicao invalida\n")
             continue
-
-        coluna= input("coluna:")
-
-        while int(coluna) > 10 or int(coluna) < 1:
-            print("posicao invalida\n")
-            coluna= input("coluna:")
-            continue
-
-        linhas = int(linha) - 1
-        colunas = int(coluna) - 1
+        if 1 <= value <= BOARD_SIZE:
+            return value - 1
+        print_fn("posicao invalida\n")
 
 
-
-        orientacao = input("orientação (u, d, l, r)")
-
-        while orientacao not in ['u', 'd', 'l', 'r']:
-            print("direcção invalida\n")
-            orientacao = input("orientação (u, d, l, r)")
-            continue
-
-        if orientacao == 'u' and int(linhas) < x-1:
-            print("posicao invalida\n")
-            invalid_move=1
-            continue
+def read_orientation(input_fn=input, print_fn=print):
+    while True:
+        orientacao = input_fn("orientação (u, d, l, r)").strip().lower()
+        if orientacao in ORIENTATION_DELTAS:
+            return orientacao
+        print_fn("direcção invalida\n")
 
 
-        if orientacao == 'd' and int(linhas) > 10-x:
-            print("posicao invalida\n")
-            invalid_move=1
-            continue
+def build_board(input_fn=input, print_fn=print):
+    board = create_empty_board()
+
+    for ship_name, length in FLEET:
+        while True:
+            print_fn(f"{ship_name} position:")
+            row = read_coordinate("linha:", input_fn=input_fn, print_fn=print_fn)
+            col = read_coordinate("coluna:", input_fn=input_fn, print_fn=print_fn)
+            orientacao = read_orientation(input_fn=input_fn, print_fn=print_fn)
+
+            if can_place_ship(board, row, col, length, orientacao):
+                place_ship(board, row, col, length, orientacao)
+                break
+
+            print_fn("posicao invalida\n")
+
+    return board
 
 
-        if orientacao == 'l' and int(colunas) < x-1:
-            print("posicao invalida\n")
-            invalid_move=1
-            continue
+def flatten_board(board):
+    return [int(num) for row in board for num in row]
 
 
-        if orientacao == 'r' and int(colunas) > 10-x:
-            print("posicao invalida\n")
-            invalid_move=1
-            continue
-        
-        for y in range(x):
-            if orientacao == 'u':
-                if board[int(linhas) - y][int(colunas)] == 1:
-                    print("posicao invalida\n")
-                    invalid_move=1
-                    break
+def main():
+    board = build_board()
+    board_vec = flatten_board(board)
 
-            if orientacao == 'd':
-                if board[int(linhas)+ y][int(colunas) ] == 1:
-                    print("posicao invalida\n")
-                    invalid_move=1
-                    break
+    print("board:")
+    for row in board:
+        print(row)
 
-            if orientacao == 'l':
-                if board[int(linhas)][int(colunas) - y ] == 1:
-                    print("posicao invalida\n")
-                    invalid_move=1
-                    break
-
-            if orientacao == 'r':
-                if board[int(linhas)][int(colunas) + y] == 1:
-                    print("posicao invalida\n")
-                    invalid_move=1
-                    break
+    print("\n")
+    print("board vector:")
+    print(board_vec)
 
 
-
-    for y in range(x):
-        if orientacao == 'u':
-            board[int(linhas) - y][int(colunas)] = 1
-        if orientacao == 'd':
-            board[int(linhas)+ y][int(colunas) ] = 1
-        if orientacao == 'l':
-            board[int(linhas) ][int(colunas) - y] = 1
-        if orientacao == 'r':
-            board[int(linhas)][int(colunas) +y ] = 1
-
-
-
-
-
-board_vec = []
-
-for row in board:
-    for num in row:
-        board_vec.append(int(num)) 
-
-print("board:")
-for row in  board:
-    print(row)
-
-print("\n")
-print("board vector:")
-
-print(board_vec)
+if __name__ == "__main__":
+    main()
